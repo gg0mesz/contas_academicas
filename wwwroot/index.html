@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Contas Acadêmicas — UNIT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1117;--s1:#16192a;--s2:#1e2235;--s3:#252940;
+  --bd:rgba(255,255,255,0.07);--bd2:rgba(255,255,255,0.13);
+  --tx:#dde1f0;--mu:#6b7194;--ac:#6366f1;--ac2:#818cf8;
+  --gr:#34d399;--rd:#f87171;--yw:#fbbf24;--bl:#60a5fa;
+  --mono:'JetBrains Mono',monospace;--sans:'Inter',system-ui,sans-serif;
+  --rad:10px
+}
+body{background:var(--bg);color:var(--tx);font-family:var(--sans);font-size:14px;line-height:1.6;min-height:100vh}
+
+/* ── layout ── */
+.sidebar{width:220px;min-height:100vh;background:var(--s1);border-right:1px solid var(--bd);padding:24px 0;display:flex;flex-direction:column;gap:4px;position:fixed;top:0;left:0}
+.logo{padding:0 20px 20px;border-bottom:1px solid var(--bd);margin-bottom:8px}
+.logo span{font-size:15px;font-weight:600;letter-spacing:-0.01em}
+.logo sub{display:block;font-size:11px;color:var(--mu);margin-top:2px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 20px;font-size:13px;cursor:pointer;border-radius:0;color:var(--mu);transition:all .15s;border-left:2px solid transparent}
+.nav-item:hover{color:var(--tx);background:var(--s2)}
+.nav-item.active{color:var(--ac2);background:rgba(99,102,241,0.1);border-left-color:var(--ac2)}
+.nav-icon{font-size:15px;width:18px;text-align:center}
+
+.main{margin-left:220px;padding:32px;min-height:100vh}
+.page{display:none}
+.page.active{display:block}
+
+/* ── header ── */
+.page-header{margin-bottom:28px}
+.page-header h1{font-size:20px;font-weight:600;letter-spacing:-0.01em;margin-bottom:4px}
+.page-header p{font-size:13px;color:var(--mu)}
+
+/* ── cards de stats ── */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:28px}
+.stat{background:var(--s1);border:1px solid var(--bd);border-radius:var(--rad);padding:16px}
+.stat-label{font-size:11px;color:var(--mu);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.06em}
+.stat-val{font-size:24px;font-weight:600;font-family:var(--mono);letter-spacing:-0.02em}
+.stat-val.green{color:var(--gr)}
+.stat-val.blue{color:var(--bl)}
+.stat-val.yellow{color:var(--yw)}
+
+/* ── form card ── */
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:var(--rad);margin-bottom:20px}
+.card-header{padding:16px 20px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.card-header h2{font-size:14px;font-weight:500}
+.card-body{padding:20px}
+
+.form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:12px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group label{font-size:12px;color:var(--mu);font-weight:500}
+input,select{background:var(--s2);border:1px solid var(--bd2);border-radius:8px;color:var(--tx);font-family:var(--sans);font-size:13px;padding:8px 12px;width:100%;outline:none;transition:border-color .15s}
+input:focus,select:focus{border-color:var(--ac)}
+select option{background:var(--s2)}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;border:none;font-family:var(--sans)}
+.btn-primary{background:var(--ac);color:#fff}
+.btn-primary:hover{background:#4f46e5}
+.btn-sm{padding:5px 12px;font-size:12px;border-radius:6px}
+.btn-green{background:rgba(52,211,153,0.15);color:var(--gr);border:1px solid rgba(52,211,153,0.25)}
+.btn-green:hover{background:rgba(52,211,153,0.25)}
+.btn-red{background:rgba(248,113,113,0.15);color:var(--rd);border:1px solid rgba(248,113,113,0.25)}
+.btn-red:hover{background:rgba(248,113,113,0.25)}
+.btn-ghost{background:var(--s2);color:var(--tx);border:1px solid var(--bd2)}
+.btn-ghost:hover{background:var(--s3)}
+
+/* ── tabela ── */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:10px 14px;font-size:11px;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:0.06em;border-bottom:1px solid var(--bd)}
+td{padding:12px 14px;border-bottom:1px solid var(--bd);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,0.02)}
+.badge{display:inline-flex;align-items:center;font-size:11px;font-weight:500;padding:3px 9px;border-radius:99px;font-family:var(--mono)}
+.badge-green{background:rgba(52,211,153,0.1);color:var(--gr);border:1px solid rgba(52,211,153,0.2)}
+.badge-blue{background:rgba(96,165,250,0.1);color:var(--bl);border:1px solid rgba(96,165,250,0.2)}
+.badge-yellow{background:rgba(251,191,36,0.1);color:var(--yw);border:1px solid rgba(251,191,36,0.2)}
+.badge-red{background:rgba(248,113,113,0.1);color:var(--rd);border:1px solid rgba(248,113,113,0.2)}
+.badge-gray{background:rgba(255,255,255,0.07);color:var(--mu);border:1px solid var(--bd2)}
+
+/* ── toast ── */
+#toast{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;gap:8px}
+.toast-item{padding:12px 18px;border-radius:10px;font-size:13px;font-weight:500;min-width:240px;animation:slideIn .2s ease;border:1px solid}
+.toast-ok{background:rgba(52,211,153,0.12);color:var(--gr);border-color:rgba(52,211,153,0.25)}
+.toast-err{background:rgba(248,113,113,0.12);color:var(--rd);border-color:rgba(248,113,113,0.25)}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+
+/* ── créditos inline ── */
+.credit-row{display:flex;gap:8px;align-items:flex-end;margin-top:8px}
+.credit-row input{flex:1}
+
+/* ── empty state ── */
+.empty{text-align:center;padding:40px 20px;color:var(--mu);font-size:13px}
+
+/* ── footer easter egg ── */
+.easter{margin-top:40px;padding:16px 20px;background:var(--s1);border:1px solid var(--bd);border-radius:var(--rad);font-size:12px;color:var(--mu);font-family:var(--mono)}
+.easter span{color:var(--ac2)}
+
+/* ── saldo chip ── */
+.saldo-chip{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--gr)}
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="logo">
+    <span>Contas Acadêmicas</span>
+    <sub>UNIT — Sistema de Créditos</sub>
+  </div>
+  <div class="nav-item active" onclick="nav('contas')">
+    <span class="nav-icon">🎓</span> Contas
+  </div>
+  <div class="nav-item" onclick="nav('alunos')">
+    <span class="nav-icon">👤</span> Alunos
+  </div>
+  <div class="nav-item" onclick="nav('cursos')">
+    <span class="nav-icon">📚</span> Cursos
+  </div>
+  <div class="nav-item" onclick="nav('disciplinas')">
+    <span class="nav-icon">📝</span> Disciplinas
+  </div>
+  <div class="nav-item" onclick="nav('historico')">
+    <span class="nav-icon">🕓</span> Histórico
+  </div>
+  <div class="nav-item" onclick="nav('carteirinhas')">
+    <span class="nav-icon">💳</span> Carteirinhas
+  </div>
+</nav>
+
+<main class="main">
+
+  <!-- ═══ CONTAS ═══ -->
+  <div class="page active" id="page-contas">
+    <div class="page-header">
+      <h1>Contas Acadêmicas</h1>
+      <p>Crie contas, adicione e consuma créditos</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="stat-label">Total de contas</div><div class="stat-val blue" id="stat-total">—</div></div>
+      <div class="stat"><div class="stat-label">Maior saldo</div><div class="stat-val green" id="stat-max">—</div></div>
+      <div class="stat"><div class="stat-label">Saldo médio</div><div class="stat-val yellow" id="stat-avg">—</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h2>Nova conta</h2></div>
+      <div class="card-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Matrícula</label>
+            <input id="c-mat" placeholder="2024001"/>
+          </div>
+          <div class="form-group">
+            <label>Nome do aluno</label>
+            <input id="c-nome" placeholder="Maria Silva"/>
+          </div>
+          <div class="form-group">
+            <label>Curso</label>
+            <input id="c-curso" placeholder="Engenharia de Software"/>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="criarConta()">Criar conta</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Contas cadastradas</h2>
+        <button class="btn btn-ghost btn-sm" onclick="loadContas()">↻ Atualizar</button>
+      </div>
+      <div class="card-body" style="padding:0">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Matrícula</th><th>Nome</th><th>Curso</th><th>Saldo</th><th>Ações</th></tr></thead>
+            <tbody id="tb-contas"><tr><td colspan="5" class="empty">Carregando...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="easter">
+      <span>// TODO:</span> fiz só pra testar o html do cs, fabrinio kkkkkkk
+    </div>
+  </div>
+
+  <!-- ═══ ALUNOS ═══ -->
+  <div class="page" id="page-alunos">
+    <div class="page-header"><h1>Alunos</h1><p>Cadastro de dados pessoais</p></div>
+    <div class="card">
+      <div class="card-header"><h2>Novo aluno</h2></div>
+      <div class="card-body">
+        <div class="form-row">
+          <div class="form-group"><label>Matrícula</label><input id="a-mat" placeholder="2024001"/></div>
+          <div class="form-group"><label>Nome completo</label><input id="a-nome" placeholder="Maria Silva"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>E-mail institucional</label><input id="a-email" placeholder="maria@souunit.br"/></div>
+          <div class="form-group"><label>Data de nascimento</label><input id="a-nasc" type="date"/></div>
+        </div>
+        <button class="btn btn-primary" onclick="criarAluno()">Cadastrar aluno</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h2>Alunos cadastrados</h2><button class="btn btn-ghost btn-sm" onclick="loadAlunos()">↻</button></div>
+      <div class="card-body" style="padding:0">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Matrícula</th><th>Nome</th><th>E-mail</th><th>Nascimento</th><th></th></tr></thead>
+            <tbody id="tb-alunos"><tr><td colspan="5" class="empty">Nenhum aluno ainda</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ CURSOS ═══ -->
+  <div class="page" id="page-cursos">
+    <div class="page-header"><h1>Cursos</h1><p>Catálogo de cursos da instituição</p></div>
+    <div class="card">
+      <div class="card-header"><h2>Novo curso</h2></div>
+      <div class="card-body">
+        <div class="form-row">
+          <div class="form-group"><label>Nome do curso</label><input id="cu-nome" placeholder="Engenharia de Software"/></div>
+          <div class="form-group"><label>Carga horária (h)</label><input id="cu-carga" type="number" placeholder="3200"/></div>
+          <div class="form-group"><label>Coordenador</label><input id="cu-coord" placeholder="Prof. João Santos"/></div>
+        </div>
+        <button class="btn btn-primary" onclick="criarCurso()">Adicionar curso</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h2>Cursos cadastrados</h2><button class="btn btn-ghost btn-sm" onclick="loadCursos()">↻</button></div>
+      <div class="card-body" style="padding:0">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Nome</th><th>Carga horária</th><th>Coordenador</th><th></th></tr></thead>
+            <tbody id="tb-cursos"><tr><td colspan="5" class="empty">Nenhum curso ainda</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ DISCIPLINAS ═══ -->
+  <div class="page" id="page-disciplinas">
+    <div class="page-header"><h1>Disciplinas</h1><p>Matérias com custo em créditos</p></div>
+    <div class="card">
+      <div class="card-header"><h2>Nova disciplina</h2></div>
+      <div class="card-body">
+        <div class="form-row">
+          <div class="form-group"><label>Nome da disciplina</label><input id="d-nome" placeholder="Estrutura de Dados"/></div>
+          <div class="form-group"><label>Custo em créditos</label><input id="d-custo" type="number" placeholder="10"/></div>
+        </div>
+        <button class="btn btn-primary" onclick="criarDisciplina()">Adicionar disciplina</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h2>Disciplinas cadastradas</h2><button class="btn btn-ghost btn-sm" onclick="loadDisciplinas()">↻</button></div>
+      <div class="card-body" style="padding:0">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Nome</th><th>Custo (créditos)</th><th></th></tr></thead>
+            <tbody id="tb-disciplinas"><tr><td colspan="4" class="empty">Nenhuma disciplina ainda</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ HISTÓRICO ═══ -->
+  <div class="page" id="page-historico">
+    <div class="page-header"><h1>Histórico de transações</h1><p>Auditoria de créditos em tempo real</p></div>
+    <div class="card">
+      <div class="card-header"><h2>Todas as transações</h2><button class="btn btn-ghost btn-sm" onclick="loadHistorico()">↻ Atualizar</button></div>
+      <div class="card-body" style="padding:0">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Data/hora</th><th>Matrícula</th><th>Tipo</th><th>Valor</th></tr></thead>
+            <tbody id="tb-historico"><tr><td colspan="4" class="empty">Nenhuma transação ainda</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ CARTEIRINHAS ═══ -->
+  <div class="page" id="page-carteirinhas">
+    <div class="page-header"><h1>Carteirinhas digitais</h1><p>Acesso físico e virtual ao campus</p></div>
+    <div class="card">
+      <div class="card-header"><h2>Nova carteirinha</h2></div>
+      <div class="card-body">
+        <div class="form-row">
+          <div class="form-group"><label>Número do cartão</label><input id="ct-num" placeholder="UNIT-2024-00001"/></div>
+          <div class="form-group"><label>Matrícula do aluno</label><input id="ct-mat" placeholder="2024001"/></div>
+          <div class="form-group"><label>Validade</label><input id="ct-val" type="date"/></div>
+        </div>
+        <button class="btn btn-primary" onclick="criarCarteirinha()">Emitir carteirinha</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h2>Carteirinhas emitidas</h2><button class="btn btn-ghost btn-sm" onclick="loadCarteirinhas()">↻</button></div>
+      <div class="card-body" style="padding:0">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Número</th><th>Matrícula</th><th>Status</th><th>Validade</th><th></th></tr></thead>
+            <tbody id="tb-carteirinhas"><tr><td colspan="5" class="empty">Nenhuma carteirinha ainda</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div id="toast"></div>
+
+<script>
+const API = '';
+
+// ── navegação ──
+function nav(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  event.currentTarget.classList.add('active');
+  const loaders = {contas:loadContas,alunos:loadAlunos,cursos:loadCursos,disciplinas:loadDisciplinas,historico:loadHistorico,carteirinhas:loadCarteirinhas};
+  if (loaders[page]) loaders[page]();
+}
+
+// ── toast ──
+function toast(msg, ok = true) {
+  const el = document.createElement('div');
+  el.className = 'toast-item ' + (ok ? 'toast-ok' : 'toast-err');
+  el.textContent = msg;
+  document.getElementById('toast').appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+// ── fetch helper ──
+async function api(path, method = 'GET', body = null) {
+  const opts = { method, headers: {'Content-Type':'application/json'} };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(API + path, opts);
+  const data = await r.json().catch(() => ({}));
+  return { ok: r.ok, status: r.status, data };
+}
+
+// ─────────────────────────────────────
+// CONTAS
+// ─────────────────────────────────────
+async function loadContas() {
+  const { ok, data } = await api('/api/ContasAcademicas');
+  const tb = document.getElementById('tb-contas');
+  if (!ok || !data.length) {
+    tb.innerHTML = `<tr><td colspan="5" class="empty">Nenhuma conta cadastrada</td></tr>`;
+    document.getElementById('stat-total').textContent = '0';
+    document.getElementById('stat-max').textContent = '—';
+    document.getElementById('stat-avg').textContent = '—';
+    return;
+  }
+  document.getElementById('stat-total').textContent = data.length;
+  const saldos = data.map(c => c.saldoCreditos);
+  document.getElementById('stat-max').textContent = Math.max(...saldos).toFixed(2);
+  document.getElementById('stat-avg').textContent = (saldos.reduce((a,b)=>a+b,0)/saldos.length).toFixed(2);
+
+  tb.innerHTML = data.map(c => `
+    <tr>
+      <td><span class="badge badge-gray" style="font-family:var(--mono)">${c.matricula}</span></td>
+      <td>${c.nomeAluno}</td>
+      <td style="color:var(--mu)">${c.curso}</td>
+      <td><span class="saldo-chip">R$ ${c.saldoCreditos.toFixed(2)}</span></td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap">
+        <input id="cr-${c.matricula}" type="number" placeholder="créditos" style="width:90px;padding:5px 8px;font-size:12px"/>
+        <button class="btn btn-sm btn-green" onclick="creditar('${c.matricula}')">+ Creditar</button>
+        <button class="btn btn-sm btn-red" onclick="consumir('${c.matricula}')">− Consumir</button>
+        <button class="btn btn-sm btn-ghost" onclick="deletarConta('${c.matricula}')">🗑</button>
+      </td>
+    </tr>`).join('');
+}
+
+async function criarConta() {
+  const mat = document.getElementById('c-mat').value.trim();
+  const nome = document.getElementById('c-nome').value.trim();
+  const curso = document.getElementById('c-curso').value.trim();
+  if (!mat || !nome || !curso) { toast('Preencha todos os campos', false); return; }
+  const { ok, data } = await api('/api/ContasAcademicas', 'POST', { matricula: mat, nomeAluno: nome, curso });
+  if (ok) {
+    toast(`Conta ${mat} criada! Saldo inicial: R$ 0,00`);
+    document.getElementById('c-mat').value = '';
+    document.getElementById('c-nome').value = '';
+    document.getElementById('c-curso').value = '';
+    loadContas();
+  } else {
+    toast(data.mensagem || 'Erro ao criar conta', false);
+  }
+}
+
+async function creditar(mat) {
+  const val = parseFloat(document.getElementById('cr-' + mat).value);
+  if (!val) { toast('Informe o valor', false); return; }
+  const { ok, data } = await api(`/api/ContasAcademicas/${mat}/creditar`, 'PUT', { valor: val });
+  if (ok) { toast(`Creditado! Novo saldo: R$ ${data.saldoAtual.toFixed(2)}`); loadContas(); }
+  else toast(data.mensagem || 'Erro', false);
+}
+
+async function consumir(mat) {
+  const val = parseFloat(document.getElementById('cr-' + mat).value);
+  if (!val) { toast('Informe o valor', false); return; }
+  const { ok, data } = await api(`/api/ContasAcademicas/${mat}/consumir`, 'PUT', { valor: val });
+  if (ok) { toast(`Consumido! Novo saldo: R$ ${data.saldoAtual.toFixed(2)}`); loadContas(); }
+  else toast(data.mensagem || 'Erro', false);
+}
+
+async function deletarConta(mat) {
+  if (!confirm(`Deletar conta ${mat}?`)) return;
+  const { ok } = await api(`/api/ContasAcademicas/${mat}`, 'DELETE');
+  if (ok) { toast('Conta removida'); loadContas(); }
+  else toast('Erro ao deletar', false);
+}
+
+// ─────────────────────────────────────
+// ALUNOS
+// ─────────────────────────────────────
+async function loadAlunos() {
+  const { ok, data } = await api('/api/Alunos');
+  const tb = document.getElementById('tb-alunos');
+  if (!ok || !data.length) { tb.innerHTML = `<tr><td colspan="5" class="empty">Nenhum aluno cadastrado</td></tr>`; return; }
+  tb.innerHTML = data.map(a => `
+    <tr>
+      <td><span class="badge badge-gray">${a.matricula}</span></td>
+      <td>${a.nomeCompleto}</td>
+      <td style="color:var(--mu)">${a.emailInstitucional}</td>
+      <td style="color:var(--mu)">${new Date(a.dataNascimento).toLocaleDateString('pt-BR')}</td>
+      <td><button class="btn btn-sm btn-ghost" onclick="deletarAluno('${a.matricula}')">🗑</button></td>
+    </tr>`).join('');
+}
+
+async function criarAluno() {
+  const mat = document.getElementById('a-mat').value.trim();
+  const nome = document.getElementById('a-nome').value.trim();
+  const email = document.getElementById('a-email').value.trim();
+  const nasc = document.getElementById('a-nasc').value;
+  if (!mat || !nome || !email || !nasc) { toast('Preencha todos os campos', false); return; }
+  const { ok, data } = await api('/api/Alunos', 'POST', { matricula: mat, nomeCompleto: nome, emailInstitucional: email, dataNascimento: nasc });
+  if (ok) { toast('Aluno cadastrado!'); ['a-mat','a-nome','a-email','a-nasc'].forEach(id => document.getElementById(id).value=''); loadAlunos(); }
+  else toast(data.mensagem || 'Erro', false);
+}
+
+async function deletarAluno(mat) {
+  if (!confirm(`Remover aluno ${mat}?`)) return;
+  const { ok } = await api(`/api/Alunos/${mat}`, 'DELETE');
+  if (ok) { toast('Aluno removido'); loadAlunos(); }
+  else toast('Erro ao deletar', false);
+}
+
+// ─────────────────────────────────────
+// CURSOS
+// ─────────────────────────────────────
+async function loadCursos() {
+  const { ok, data } = await api('/api/Cursos');
+  const tb = document.getElementById('tb-cursos');
+  if (!ok || !data.length) { tb.innerHTML = `<tr><td colspan="5" class="empty">Nenhum curso cadastrado</td></tr>`; return; }
+  tb.innerHTML = data.map(c => `
+    <tr>
+      <td style="color:var(--mu);font-family:var(--mono)">${c.id}</td>
+      <td>${c.nome}</td>
+      <td><span class="badge badge-blue">${c.cargaHorariaTotal}h</span></td>
+      <td style="color:var(--mu)">${c.coordenador}</td>
+      <td><button class="btn btn-sm btn-ghost" onclick="deletarCurso(${c.id})">🗑</button></td>
+    </tr>`).join('');
+}
+
+async function criarCurso() {
+  const nome = document.getElementById('cu-nome').value.trim();
+  const carga = parseInt(document.getElementById('cu-carga').value);
+  const coord = document.getElementById('cu-coord').value.trim();
+  if (!nome || !carga || !coord) { toast('Preencha todos os campos', false); return; }
+  const { ok, data } = await api('/api/Cursos', 'POST', { nome, cargaHorariaTotal: carga, coordenador: coord });
+  if (ok) { toast('Curso adicionado!'); ['cu-nome','cu-carga','cu-coord'].forEach(id => document.getElementById(id).value=''); loadCursos(); }
+  else toast(data.mensagem || 'Erro', false);
+}
+
+async function deletarCurso(id) {
+  if (!confirm('Remover curso?')) return;
+  const { ok } = await api(`/api/Cursos/${id}`, 'DELETE');
+  if (ok) { toast('Curso removido'); loadCursos(); }
+  else toast('Erro ao deletar', false);
+}
+
+// ─────────────────────────────────────
+// DISCIPLINAS
+// ─────────────────────────────────────
+async function loadDisciplinas() {
+  const { ok, data } = await api('/api/Disciplinas');
+  const tb = document.getElementById('tb-disciplinas');
+  if (!ok || !data.length) { tb.innerHTML = `<tr><td colspan="4" class="empty">Nenhuma disciplina cadastrada</td></tr>`; return; }
+  tb.innerHTML = data.map(d => `
+    <tr>
+      <td style="color:var(--mu);font-family:var(--mono)">${d.id}</td>
+      <td>${d.nome}</td>
+      <td><span class="badge badge-yellow">${d.custoEmCreditos} cr</span></td>
+      <td><button class="btn btn-sm btn-ghost" onclick="deletarDisciplina(${d.id})">🗑</button></td>
+    </tr>`).join('');
+}
+
+async function criarDisciplina() {
+  const nome = document.getElementById('d-nome').value.trim();
+  const custo = parseFloat(document.getElementById('d-custo').value);
+  if (!nome || !custo) { toast('Preencha todos os campos', false); return; }
+  const { ok, data } = await api('/api/Disciplinas', 'POST', { nome, custoEmCreditos: custo });
+  if (ok) { toast('Disciplina adicionada!'); ['d-nome','d-custo'].forEach(id => document.getElementById(id).value=''); loadDisciplinas(); }
+  else toast(data.mensagem || 'Erro', false);
+}
+
+async function deletarDisciplina(id) {
+  if (!confirm('Remover disciplina?')) return;
+  const { ok } = await api(`/api/Disciplinas/${id}`, 'DELETE');
+  if (ok) { toast('Disciplina removida'); loadDisciplinas(); }
+  else toast('Erro ao deletar', false);
+}
+
+// ─────────────────────────────────────
+// HISTÓRICO
+// ─────────────────────────────────────
+async function loadHistorico() {
+  const { ok, data } = await api('/api/HistoricoTransacoes');
+  const tb = document.getElementById('tb-historico');
+  if (!ok || !data.length) { tb.innerHTML = `<tr><td colspan="4" class="empty">Nenhuma transação registrada</td></tr>`; return; }
+  tb.innerHTML = data.map(h => {
+    const isCredito = h.tipoOperacao === 'Credito';
+    return `<tr>
+      <td style="color:var(--mu);font-family:var(--mono);font-size:12px">${new Date(h.dataHoraOperacao).toLocaleString('pt-BR')}</td>
+      <td><span class="badge badge-gray">${h.matricula}</span></td>
+      <td><span class="badge ${isCredito ? 'badge-green' : 'badge-red'}">${isCredito ? '↑ Crédito' : '↓ Consumo'}</span></td>
+      <td style="font-family:var(--mono);font-weight:600;color:${isCredito ? 'var(--gr)' : 'var(--rd)'}">${isCredito ? '+' : '-'}${h.valor.toFixed(2)}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────
+// CARTEIRINHAS
+// ─────────────────────────────────────
+async function loadCarteirinhas() {
+  const { ok, data } = await api('/api/CarteirinhasDigitais');
+  const tb = document.getElementById('tb-carteirinhas');
+  if (!ok || !data.length) { tb.innerHTML = `<tr><td colspan="5" class="empty">Nenhuma carteirinha emitida</td></tr>`; return; }
+  tb.innerHTML = data.map(c => `
+    <tr>
+      <td style="font-family:var(--mono);font-size:12px">${c.numeroCartao}</td>
+      <td><span class="badge badge-gray">${c.matriculaAluno}</span></td>
+      <td><span class="badge ${c.statusAtivo ? 'badge-green' : 'badge-red'}">${c.statusAtivo ? 'Ativo' : 'Inativo'}</span></td>
+      <td style="color:var(--mu)">${new Date(c.dataValidade).toLocaleDateString('pt-BR')}</td>
+      <td><button class="btn btn-sm btn-ghost" onclick="deletarCarteirinha('${c.numeroCartao}')">🗑</button></td>
+    </tr>`).join('');
+}
+
+async function criarCarteirinha() {
+  const num = document.getElementById('ct-num').value.trim();
+  const mat = document.getElementById('ct-mat').value.trim();
+  const val = document.getElementById('ct-val').value;
+  if (!num || !mat || !val) { toast('Preencha todos os campos', false); return; }
+  const { ok, data } = await api('/api/CarteirinhasDigitais', 'POST', { numeroCartao: num, matriculaAluno: mat, dataValidade: val });
+  if (ok) { toast('Carteirinha emitida!'); ['ct-num','ct-mat','ct-val'].forEach(id => document.getElementById(id).value=''); loadCarteirinhas(); }
+  else toast(data.mensagem || 'Erro', false);
+}
+
+async function deletarCarteirinha(num) {
+  if (!confirm('Remover carteirinha?')) return;
+  const { ok } = await api(`/api/CarteirinhasDigitais/${encodeURIComponent(num)}`, 'DELETE');
+  if (ok) { toast('Carteirinha removida'); loadCarteirinhas(); }
+  else toast('Erro ao deletar', false);
+}
+
+// ── init ──
+loadContas();
+</script>
+</body>
+</html>
